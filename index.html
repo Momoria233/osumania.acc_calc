@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8" />
+    <title>osu!mania Stable/Lazer Accuracy Converter</title>
+    <style>
+        body { font-family: sans-serif; background: #f8f8f8; padding: 20px; }
+        .container { background: white; padding: 20px; border-radius: 10px; width: 350px; margin: auto; box-shadow: 0 0 10px rgba(0,0,0,0.1); position: relative; }
+        input { width: 80px; padding: 5px; margin: 5px 0; }
+        button { padding: 6px 12px; margin-top: 10px; cursor: pointer; }
+        .result { margin-top: 15px; font-size: 1.1em; line-height: 1.5; }
+        #langToggle { position: absolute; top: 15px; right: 15px; padding: 5px 10px; font-size: 12px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <button id="langToggle">English</button>
+        <h2 id="title">osu!mania 准确率转换</h2>
+        <label for="max300" id="labelMax300">彩300: <input type="number" id="max300" value="0" min="0" /></label><br />
+        <label for="hit300" id="label300">300: <input type="number" id="hit300" value="0" min="0" /></label><br />
+        <label for="hit200" id="label200">200: <input type="number" id="hit200" value="0" min="0" /></label><br />
+        <label for="hit100" id="label100">100: <input type="number" id="hit100" value="0" min="0" /></label><br />
+        <label for="hit50" id="label50">50: <input type="number" id="hit50" value="0" min="0" /></label><br />
+        <label for="miss" id="labelMiss">Miss: <input type="number" id="miss" value="0" min="0" /></label><br />
+        <button id="calcBtn">计算</button>
+        <button id="clearBtn">清空</button>
+        <div class="result" id="output"></div>
+    </div>
+
+<script>
+    const texts = {
+        zh: {
+            title: "osu!mania 准确率转换",
+            max300: "彩300",
+            hit300: "300",
+            hit200: "200",
+            hit100: "100",
+            hit50: "50",
+            miss: "Miss",
+            calcBtn: "计算",
+            clearBtn: "清空",
+            outputEmpty: "⚠ 请输入判定数据",
+            stableAcc: "Stable Acc",
+            lazerAcc: "Lazer Acc",
+            diff: "差异",
+            langToggle: "English"
+        },
+        en: {
+            title: "osu!mania Accuracy Converter",
+            max300: "MAX (Rainbow 300)",
+            hit300: "300",
+            hit200: "200",
+            hit100: "100",
+            hit50: "50",
+            miss: "Miss",
+            calcBtn: "Calculate",
+            clearBtn: "Clear",
+            outputEmpty: "⚠ Please enter judgement data",
+            stableAcc: "Stable Acc",
+            lazerAcc: "Lazer Acc",
+            diff: "Difference",
+            langToggle: "中文"
+        }
+    };
+
+    let currentLang = 'zh';
+
+    function updateText() {
+        document.getElementById('title').textContent = texts[currentLang].title;
+        document.getElementById('labelMax300').firstChild.textContent = texts[currentLang].max300 + ": ";
+        document.getElementById('label300').firstChild.textContent = texts[currentLang].hit300 + ": ";
+        document.getElementById('label200').firstChild.textContent = texts[currentLang].hit200 + ": ";
+        document.getElementById('label100').firstChild.textContent = texts[currentLang].hit100 + ": ";
+        document.getElementById('label50').firstChild.textContent = texts[currentLang].hit50 + ": ";
+        document.getElementById('labelMiss').firstChild.textContent = texts[currentLang].miss + ": ";
+        document.getElementById('calcBtn').textContent = texts[currentLang].calcBtn;
+        document.getElementById('clearBtn').textContent = texts[currentLang].clearBtn;
+        document.getElementById('langToggle').textContent = texts[currentLang].langToggle;
+
+        // Clear output on language switch
+        document.getElementById('output').innerHTML = '';
+    }
+
+    function calculate() {
+        let max300 = parseInt(document.getElementById('max300').value) || 0;
+        let hit300 = parseInt(document.getElementById('hit300').value) || 0;
+        let hit200 = parseInt(document.getElementById('hit200').value) || 0;
+        let hit100 = parseInt(document.getElementById('hit100').value) || 0;
+        let hit50 = parseInt(document.getElementById('hit50').value) || 0;
+        let miss = parseInt(document.getElementById('miss').value) || 0;
+
+        let totalHits = max300 + hit300 + hit200 + hit100 + hit50 + miss;
+
+        if (totalHits === 0) {
+            document.getElementById('output').innerHTML = texts[currentLang].outputEmpty;
+            return;
+        }
+
+        // Stable (ScoreV1)
+        let stableAcc = (
+            (max300 * 300 + hit300 * 300 + hit200 * 200 + hit100 * 100 + hit50 * 50)
+            / (300 * totalHits)
+        ) * 100;
+
+        // Lazer (ScoreV2)
+        let lazerAcc = (
+            (max300 * 305 + hit300 * 300 + hit200 * 200 + hit100 * 100 + hit50 * 50)
+            / (305 * totalHits)
+        ) * 100;
+
+        let diff = stableAcc - lazerAcc;
+
+        document.getElementById('output').innerHTML =
+            `<b>${texts[currentLang].stableAcc}:</b> ${stableAcc.toFixed(4)}%<br>` +
+            `<b>${texts[currentLang].lazerAcc}:</b> ${lazerAcc.toFixed(4)}%<br>` +
+            `<b>${texts[currentLang].diff}:</b> ${diff.toFixed(4)}%`;
+    }
+
+    function clearFields() {
+        document.querySelectorAll('input[type="number"]').forEach(input => input.value = 0);
+        document.getElementById('output').innerHTML = "";
+    }
+
+    document.getElementById('calcBtn').addEventListener('click', calculate);
+    document.getElementById('clearBtn').addEventListener('click', clearFields);
+    document.getElementById('langToggle').addEventListener('click', () => {
+        currentLang = currentLang === 'zh' ? 'en' : 'zh';
+        updateText();
+    });
+
+    // 初始设置文本
+    updateText();
+</script>
+</body>
+</html>
